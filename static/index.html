@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Quantitative Risk Engine</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+</head>
+
+
+<body>
+
+    <header class="topbar">
+
+        <div class="brand">
+            Quantitative Risk Engine
+        </div>
+
+        <nav>
+
+            <button
+                class="nav-button active"
+                data-page="derivatives-page"
+            >
+                Derivatives
+            </button>
+
+            <button
+                class="nav-button"
+                data-page="risk-page"
+            >
+                Portfolio Risk
+            </button>
+
+            <button
+                class="nav-button"
+                data-page="actuarial-page"
+            >
+                Actuarial Risk
+            </button>
+
+        </nav>
+
+    </header>
+
+
+    <main>
+
+        
+        <!--derivatives-->
+        <section
+            id="derivatives-page"
+            class="page active-page"
+        >
+
+            <div class="page-heading">
+
+                <p class="eyebrow">
+                    DERIVATIVES
+                </p>
+
+                <h1>
+                    European Option Pricing
+                </h1>
+
+                <p class="subtitle">
+                    Black-Scholes, Greeks, implied volatility,
+                    binomial pricing and Monte Carlo simulation.
+                </p>
+
+            </div>
+
+
+            <form
+                id="derivatives-form"
+                class="form-section"
+            >
+
+                <h2>Parameters</h2>
+
+
+                <div class="form-grid">
+
+                    <label>
+                        Spot Price
+
+                        <input
+                            id="spot"
+                            type="number"
+                            step="any"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Strike Price
+
+                        <input
+                            id="strike"
+                            type="number"
+                            step="any"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Risk-Free Rate
+
+                        <input
+                            id="rate"
+                            type="number"
+                            step="any"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Volatility
+
+                        <input
+                            id="volatility"
+                            type="number"
+                            step="any"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Maturity (Years)
+
+                        <input
+                            id="maturity"
+                            type="number"
+                            step="any"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Market Call Price
+
+                        <input
+                            id="market-call-price"
+                            type="number"
+                            step="any"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Binomial Steps
+
+                        <input
+                            id="binomial-steps"
+                            type="number"
+                            min="1"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Monte Carlo Simulations
+
+                        <input
+                            id="mc-simulations"
+                            type="number"
+                            min="2"
+                            required
+                        >
+                    </label>
+
+                </div>
+
+
+                <button
+                    class="primary-button"
+                    type="submit"
+                >
+                    Calculate
+                </button>
+
+
+                <p
+                    id="derivatives-error"
+                    class="error"
+                ></p>
+
+            </form>
+
+
+            <section
+                id="derivatives-results"
+                class="results hidden"
+            >
+
+                <div class="section-title">
+
+                    <p class="eyebrow">
+                        OUTPUT
+                    </p>
+
+                    <h2>
+                        Pricing Results
+                    </h2>
+
+                </div>
+
+
+                <div class="result-grid">
+
+                    <article class="result-block">
+
+                        <h3>Black-Scholes</h3>
+
+                        <div class="metric">
+                            <span>Call</span>
+                            <strong id="call-price">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put</span>
+                            <strong id="put-price">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Binomial CRR</h3>
+
+                        <div class="metric">
+                            <span>Call</span>
+                            <strong id="binomial-call">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put</span>
+                            <strong id="binomial-put">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Implied Volatility</h3>
+
+                        <div class="metric">
+                            <span>Implied Volatility</span>
+                            <strong id="implied-volatility">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Greeks</h3>
+
+                        <div class="metric">
+                            <span>Call Delta</span>
+                            <strong id="call-delta">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put Delta</span>
+                            <strong id="put-delta">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Gamma</span>
+                            <strong id="gamma">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Vega</span>
+                            <strong id="vega">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Call Theta</span>
+                            <strong id="call-theta">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put Theta</span>
+                            <strong id="put-theta">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Call Rho</span>
+                            <strong id="call-rho">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put Rho</span>
+                            <strong id="put-rho">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block wide">
+
+                        <h3>Monte Carlo</h3>
+
+                        <div class="metric">
+                            <span>Call</span>
+                            <strong id="mc-call">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put</span>
+                            <strong id="mc-put">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Call Standard Error</span>
+                            <strong id="mc-call-se">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put Standard Error</span>
+                            <strong id="mc-put-se">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Call 95% CI</span>
+                            <strong id="mc-call-ci">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Put 95% CI</span>
+                            <strong id="mc-put-ci">-</strong>
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="chart-section">
+
+                    <p class="eyebrow">
+                        COMPARISON
+                    </p>
+
+                    <h2>
+                        Pricing Methods
+                    </h2>
+
+                    <div class="chart-container">
+                        <canvas id="derivatives-chart"></canvas>
+                    </div>
+
+                </div>
+                
+                <div class="interpretation-section">
+
+                    <p class="eyebrow">
+                        INTERPRETATION
+                    </p>
+
+                    <h2>
+                        Result Interpretation
+                    </h2>
+
+                    <div
+                        id="derivatives-interpretation"
+                        class="interpretation-box"
+                    ></div>
+
+                </div>
+
+
+            </section>
+
+        </section>
+
+
+
+        <!--portofolio risk-->
+        <section
+            id="risk-page"
+            class="page"
+        >
+
+            <div class="page-heading">
+
+                <p class="eyebrow">
+                    MARKET RISK
+                </p>
+
+                <h1>
+                    Portfolio Risk Analysis
+                </h1>
+
+                <p class="subtitle">
+                    Portfolio volatility, parametric risk,
+                    historical simulation and Monte Carlo VaR and ES.
+                </p>
+
+            </div>
+
+
+            <form
+                id="risk-form"
+                class="form-section"
+            >
+
+                <h2>Portfolio</h2>
+
+
+                <div class="form-grid">
+
+                    <label>
+                        Portfolio Value
+
+                        <input
+                            id="portfolio-value"
+                            type="number"
+                            step="any"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Confidence Level
+
+                        <select id="risk-confidence">
+
+                            <option value="" disabled selected>
+                                Select confidence level
+                            </option>
+
+                            <option value="0.95">
+                                95%
+                            </option>
+
+                            <option value="0.99">
+                                99%
+                            </option>
+
+                        </select>
+                    </label>
+
+
+                    <label>
+                        Monte Carlo Simulations
+
+                        <input
+                            id="risk-simulations"
+                            type="number"
+                            min="1"
+                            required
+                        >
+                    </label>
+
+                </div>
+
+
+                <div class="textarea-grid">
+
+                    <label>
+                        Portfolio Weights
+
+                        <span class="hint">
+                            comma separated
+                        </span>
+
+                        <textarea id="weights" required></textarea>
+                    </label>
+
+
+                    <label>
+                        Expected Annual Returns
+
+                        <span class="hint">
+                            comma separated
+                        </span>
+
+                        <textarea id="expected-returns" required></textarea>
+                    </label>
+
+
+                    <label>
+                        Covariance Matrix
+
+                        <span class="hint">
+                            one row per line
+                        </span>
+
+                        <textarea id="covariance-matrix" required></textarea>
+                    </label>
+
+
+                    <label>
+                        Historical Returns
+
+                        <span class="hint">
+                            comma separated
+                        </span>
+
+                        <textarea id="historical-returns" required></textarea>
+                    </label>
+
+                </div>
+
+
+                <button
+                    class="primary-button"
+                    type="submit"
+                >
+                    Analyze Portfolio
+                </button>
+
+
+                <p
+                    id="risk-error"
+                    class="error"
+                ></p>
+
+            </form>
+
+
+            <section
+                id="risk-results"
+                class="results hidden"
+            >
+
+                <div class="section-title">
+
+                    <p class="eyebrow">
+                        OUTPUT
+                    </p>
+
+                    <h2>
+                        Risk Results
+                    </h2>
+
+                </div>
+
+
+                <div class="result-grid">
+
+                    <article class="result-block">
+
+                        <h3>Portfolio</h3>
+
+                        <div class="metric">
+                            <span>Expected Return</span>
+                            <strong id="risk-return">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Variance</span>
+                            <strong id="risk-variance">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Volatility</span>
+                            <strong id="risk-volatility">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Parametric</h3>
+
+                        <div class="metric">
+                            <span>VaR</span>
+                            <strong id="parametric-var">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Expected Shortfall</span>
+                            <strong id="parametric-es">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Historical</h3>
+
+                        <div class="metric">
+                            <span>VaR</span>
+                            <strong id="historical-var">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Expected Shortfall</span>
+                            <strong id="historical-es">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Monte Carlo</h3>
+
+                        <div class="metric">
+                            <span>VaR</span>
+                            <strong id="risk-mc-var">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Expected Shortfall</span>
+                            <strong id="risk-mc-es">-</strong>
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="chart-section">
+
+                    <p class="eyebrow">
+                        COMPARISON
+                    </p>
+
+                    <h2>
+                        VaR and Expected Shortfall
+                    </h2>
+
+                    <div class="chart-container">
+                        <canvas id="risk-chart"></canvas>
+                    </div>
+
+                </div>
+
+                <div class="interpretation-section">
+
+                    <p class="eyebrow">
+                        INTERPRETATION
+                    </p>
+
+                    <h2>
+                        Result Interpretation
+                    </h2>
+
+                    <div
+                        id="risk-interpretation"
+                        class="interpretation-box"
+                    ></div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+
+
+        <!--actuarial risk-->
+        <section
+            id="actuarial-page"
+            class="page"
+        >
+
+            <div class="page-heading">
+
+                <p class="eyebrow">
+                    ACTUARIAL RISK
+                </p>
+
+                <h1>
+                    Aggregate Loss Model
+                </h1>
+
+                <p class="subtitle">
+                    Compound Poisson loss model with lognormal claim severity,
+                    Monte Carlo simulation, VaR and TVaR.
+                </p>
+
+            </div>
+
+
+            <form
+                id="actuarial-form"
+                class="form-section"
+            >
+
+                <h2>Insurance Portfolio</h2>
+
+
+                <div class="form-grid">
+
+                    <label>
+                        Expected Claim Frequency (&lambda;)
+
+                        <input
+                            id="actuarial-lambda"
+                            type="number"
+                            step="any"
+                            min="0.0001"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Average Claim
+
+                        <input
+                            id="average-claim"
+                            type="number"
+                            step="any"
+                            min="0.01"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Claim Standard Deviation
+
+                        <input
+                            id="claim-sd"
+                            type="number"
+                            step="any"
+                            min="0.01"
+                            required
+                        >
+                    </label>
+
+
+                    <label>
+                        Confidence Level
+
+                        <select id="actuarial-confidence">
+                            <option value="" disabled selected>
+                                Select confidence level
+                            </option>
+
+                            <option value="0.95">
+                                95%
+                            </option>
+
+                            <option value="0.99">
+                                99%
+                            </option>
+
+                            <option
+                                value="0.995">
+                                99.5%
+                            </option>
+
+                        </select>
+                    </label>
+
+
+                    <label>
+                        Monte Carlo Simulations
+
+                        <input
+                            id="actuarial-simulations"
+                            type="number"
+                            min="2"
+                            required
+                        >
+                    </label>
+
+                </div>
+
+
+                <button
+                    class="primary-button"
+                    type="submit"
+                >
+                    Analyze Loss Distribution
+                </button>
+
+
+                <p
+                    id="actuarial-error"
+                    class="error"
+                ></p>
+
+            </form>
+
+
+            <section
+                id="actuarial-results"
+                class="results hidden"
+            >
+
+                <div class="section-title">
+
+                    <p class="eyebrow">
+                        OUTPUT
+                    </p>
+
+                    <h2>
+                        Aggregate Loss Results
+                    </h2>
+
+                </div>
+
+
+                <div class="result-grid">
+
+                    <article class="result-block">
+
+                        <h3>Severity Model</h3>
+
+                        <div class="metric">
+                            <span>Lognormal &mu;</span>
+                            <strong id="severity-mu">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Lognormal &sigma;</span>
+                            <strong id="severity-sigma">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Expected Loss</h3>
+
+                        <div class="metric">
+                            <span>Theoretical Mean</span>
+                            <strong id="theoretical-mean">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Simulated Mean</span>
+                            <strong id="simulated-mean">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Loss Volatility</h3>
+
+                        <div class="metric">
+                            <span>Theoretical SD</span>
+                            <strong id="theoretical-sd">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>Simulated SD</span>
+                            <strong id="simulated-sd">-</strong>
+                        </div>
+
+                    </article>
+
+
+                    <article class="result-block">
+
+                        <h3>Tail Risk</h3>
+
+                        <div class="metric">
+                            <span>VaR</span>
+                            <strong id="actuarial-var">-</strong>
+                        </div>
+
+                        <div class="metric">
+                            <span>TVaR</span>
+                            <strong id="actuarial-tvar">-</strong>
+                        </div>
+
+                    </article>
+
+                </div>
+
+                <div class="chart-section">
+
+                    <p class="eyebrow">
+                        MODEL VALIDATION
+                    </p>
+
+                    <h2>
+                        Theoretical vs Simulated
+                    </h2>
+
+                    <div class="chart-container">
+                        <canvas id="actuarial-validation-chart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <div class="chart-section">
+
+                    <p class="eyebrow">
+                        TAIL RISK
+                    </p>
+
+                    <h2>
+                        VaR vs TVaR
+                    </h2>
+
+                    <div class="chart-container small-chart">
+                        <canvas id="actuarial-tail-chart"></canvas>
+                    </div>
+
+                </div>
+
+                <div class="interpretation-section">
+
+                    <p class="eyebrow">
+                        INTERPRETATION
+                    </p>
+
+                    <h2>
+                        Result Interpretation
+                    </h2>
+
+                    <div
+                        id="actuarial-interpretation"
+                        class="interpretation-box"
+                    ></div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/app.js"></script>
+
+</body>
+
+</html>
